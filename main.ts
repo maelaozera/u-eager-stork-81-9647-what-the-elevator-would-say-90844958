@@ -5,23 +5,46 @@
 // weight) turned into an emotional confession.
 //
 // The entry is written exactly as-is, with no trailing newline, so the
-// file holds one line of exactly MESSAGE.length characters. It is written
-// to $MAKEFUN_OUTPUT_DIR/entry.txt (default /output/entry.txt).
+// file holds one line of exactly the line's length. It is written to
+// $MAKEFUN_OUTPUT_DIR/entry.txt (default /output/entry.txt).
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const MESSAGE =
-  "I have carried your groceries, your secrets, and your ex. The ex was the heaviest.";
-
 const MAX_LENGTH = 120;
 
-if (MESSAGE.length < 1 || MESSAGE.length > MAX_LENGTH) {
-  throw new Error(
-    `Entry must be 1 to ${MAX_LENGTH} characters, got ${MESSAGE.length}.`,
-  );
+const OPENING = "I have carried";
+const PUNCHLINE = "The ex was the heaviest.";
+
+const CARRIED_ITEMS = ["your groceries", "your secrets", "and your ex"];
+
+function listCarried(items: string[]): string {
+  return items.join(", ");
 }
 
-const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(outputDir, { recursive: true });
-writeFileSync(join(outputDir, "entry.txt"), MESSAGE);
+function composeLine(items: string[]): string {
+  const carried = listCarried(items);
+  return [OPENING, `${carried}.`, PUNCHLINE].join(" ");
+}
+
+function checkLength(line: string): void {
+  if (line.length < 1 || line.length > MAX_LENGTH) {
+    throw new Error(
+      `Entry must be 1 to ${MAX_LENGTH} characters, got ${line.length}.`,
+    );
+  }
+}
+
+function resolveOutputDir(): string {
+  return process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+}
+
+function writeEntry(line: string): void {
+  const outputDir = resolveOutputDir();
+  mkdirSync(outputDir, { recursive: true });
+  writeFileSync(join(outputDir, "entry.txt"), line);
+}
+
+const line = composeLine(CARRIED_ITEMS);
+checkLength(line);
+writeEntry(line);
